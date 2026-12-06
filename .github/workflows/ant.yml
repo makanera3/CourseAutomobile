@@ -1,0 +1,38 @@
+
+name: CourseAutomobile CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Compilation et tests Java
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperer les sources GitHub
+        uses: actions/checkout@v4
+
+      - name: Installer Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Compiler le projet
+        run: |
+          mkdir -p build/classes
+          find . -name "*.java" \
+            -not -path "./.git/*" \
+            -not -path "./build/*" \
+            > build/sources.txt
+          javac -d build/classes @build/sources.txt
+
+      - name: Executer les cinq tests
+        run: |
+          java -cp build/classes VerificationTests
